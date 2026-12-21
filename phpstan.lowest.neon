@@ -19,6 +19,27 @@ parameters:
 			message: '#^Variable property access on object\.$#'
 			path: 'src/Loaders/Doctrine.php'
 
+		# lowest dependencies on PHP 8.3
+		-
+			message: '#^Instantiation of deprecated class Nette\\PhpGenerator\\PhpLiteral\:#'
+			path: src/DI/TranslationExtension.php
+
+		-
+			message: '#^Instanceof between Nette\\Utils\\FileInfo and SplFileInfo will always evaluate to true\.$#'
+			path: src/DI/TranslationExtension.php
+
+		-
+			message: '#^Method Contributte\\Translation\\Latte\\Filters\:\:translate\(\) should return string but returns string\|Stringable\.$#'
+			path: src/Latte/Filters.php
+
+		-
+			message: '#^Parameter \#1 \$message of method Nette\\Localization\\Translator\:\:translate\(\) expects string\|Stringable, mixed given\.$#'
+			path: src/Latte/Filters.php
+
+		-
+			message: '#^(Call to function is_(int|string)\(\) with Nette\\Utils\\TValue\|null will always evaluate to false|Result of && is always true|Unreachable statement \- code above always terminates)\.$#'
+			path: src/Loaders/NetteDatabase.php
+
 		# -------------------------------------------------------------------
 		# for back compatibility with old packages - will be remove in future
 		# -------------------------------------------------------------------

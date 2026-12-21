@@ -45,14 +45,6 @@ parameters:
 		# -------------------------------------------------------------------
 		-
 			message: """
-				#^Access to constant on deprecated interface Nette\\\\Bridges\\\\ApplicationLatte\\\\ILatteFactory\\:
-				use Nette\\\\Bridges\\\\ApplicationLatte\\\\LatteFactory$#
-			"""
-			count: 1
-			path: src/DI/TranslationExtension.php
-
-		-
-			message: """
 				#^Access to constant on deprecated interface Nette\\\\Localization\\\\ITranslator\\:
 				use Nette\\\\Localization\\\\Translator$#
 			"""
