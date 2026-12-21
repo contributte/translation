@@ -28,7 +28,7 @@
   },
   "require-dev": {
     "doctrine/orm": "^2.8",
-    "mockery/mockery": "^1.4",
+    "mockery/mockery": "^1.6.12",
     "nette/application": "^3.1.0",
     "nette/bootstrap": "^3.2.1",
     "nette/database": "^3.1.1",
