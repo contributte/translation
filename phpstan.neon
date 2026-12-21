@@ -50,6 +50,7 @@ parameters:
 			"""
 			count: 1
 			path: src/DI/TranslationExtension.php
+			reportUnmatched: false
 
 		-
 			message: """
