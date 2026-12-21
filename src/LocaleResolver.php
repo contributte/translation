@@ -56,6 +56,12 @@ class LocaleResolver
 
 			$locale = $resolver->resolve($translator);
 
+			if ($locale === null) {
+				continue;
+			}
+
+			$locale = $this->findKnownLocale($translator, $locale);
+
 			if (
 				$locale !== null &&
 				(
@@ -75,6 +81,50 @@ class LocaleResolver
 		}
 
 		return $translator->getDefaultLocale();
+	}
+
+	/**
+	 * Returns the given locale in the form of an available or whitelisted locale (or its language code),
+	 * unknown regional variant is mapped to its known language code, null for unknown locales
+	 */
+	private function findKnownLocale(
+		Translator $translator,
+		string $locale
+	): ?string
+	{
+		$known = array_merge($translator->getAvailableLocales(), $translator->getLocalesWhitelist() ?? []);
+
+		foreach ($known as $v1) {
+			$language = $this->getLanguage($v1);
+
+			if ($language !== $v1) {
+				$known[] = $language;// en_US => en
+			}
+		}
+
+		// Without any available or whitelisted locale only well-formed locales are accepted
+		if ($known === []) {
+			return preg_match('~^[a-z]{2,3}(?:[_-][a-z0-9]{2,8}){0,2}$~i', $locale) === 1 ? $locale : null;
+		}
+
+		$normalize = static fn (string $locale): string => strtolower(str_replace('-', '_', $locale));
+
+		foreach ([$locale, $this->getLanguage($locale)] as $candidate) {
+			foreach ($known as $v1) {
+				if ($normalize($v1) === $normalize($candidate)) {
+					return $v1;
+				}
+			}
+		}
+
+		return null;
+	}
+
+	private function getLanguage(
+		string $locale
+	): string
+	{
+		return preg_split('~[_-]~', $locale, 2)[0] ?? $locale;
 	}
 
 }
