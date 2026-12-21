@@ -2,6 +2,8 @@
 
 namespace Tests;
 
+use Contributte\Translation\FallbackResolver;
+use Contributte\Translation\Translator;
 use Nette\Localization\ITranslator;
 use Tester\Assert;
 
@@ -35,6 +37,71 @@ final class LocaleResolverTest extends TestAbstract
 		Assert::same('en', $localeResolver->resolve($translator));
 		$mockResolver->setLocale('sk');
 		Assert::same('cs', $localeResolver->resolve($translator));
+	}
+
+	public function test02(): void
+	{
+		$container = Helpers::createContainerFromConfigurator($this->container->getParameters()['tempDir'], [
+			'translation' => [
+				'locales' => [
+					'default' => 'cs',
+					'whitelist' => ['cs', 'en'],
+				],
+			],
+		]);
+
+		/** @var \Contributte\Translation\Translator $translator */
+		$translator = $container->getByType(ITranslator::class);
+
+		/** @var \Tests\LocaleResolverMock $mockResolver */
+		$mockResolver = $container->getByType(LocaleResolverMock::class);
+
+		$localeResolver = $translator->getLocaleResolver();
+
+		// Available locales and their language codes are returned in their form, other regional variants as language code
+		foreach (['en_US' => 'en_US', 'en-us' => 'en_US', 'EN' => 'en', 'cs_CZ' => 'cs_CZ', 'en_GB' => 'en'] as $locale => $expected) {
+			$mockResolver->setLocale($locale);
+			Assert::same($expected, $localeResolver->resolve($translator));
+		}
+
+		// Unknown locales are ignored
+		foreach (['de_DE', 'sk', 'en/x'] as $locale) {
+			$mockResolver->setLocale($locale);
+			Assert::same('cs', $localeResolver->resolve($translator));
+		}
+	}
+
+	public function test03(): void
+	{
+		$container = Helpers::createContainerFromConfigurator($this->container->getParameters()['tempDir'], [
+			'translation' => [
+				'locales' => [
+					'default' => 'cs',
+				],
+			],
+		]);
+
+		/** @var \Contributte\Translation\Translator $translator */
+		$translator = $container->getByType(ITranslator::class);
+
+		/** @var \Tests\LocaleResolverMock $mockResolver */
+		$mockResolver = $container->getByType(LocaleResolverMock::class);
+
+		$localeResolver = $translator->getLocaleResolver();
+
+		// Without whitelist available locales are used
+		foreach (['en_US' => 'en_US', 'en_GB' => 'en', 'de' => 'cs', 'en/x' => 'cs'] as $locale => $expected) {
+			$mockResolver->setLocale($locale);
+			Assert::same($expected, $localeResolver->resolve($translator));
+		}
+
+		// Without any available or whitelisted locale well-formed locales are accepted
+		$emptyTranslator = new Translator($localeResolver, new FallbackResolver(), 'cs');
+
+		foreach (['en-US' => 'en-US', 'zh_Hant_TW' => 'zh_Hant_TW', 'en/x' => 'cs'] as $locale => $expected) {
+			$mockResolver->setLocale($locale);
+			Assert::same($expected, $localeResolver->resolve($emptyTranslator));
+		}
 	}
 
 }
