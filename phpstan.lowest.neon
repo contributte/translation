@@ -10,14 +10,27 @@ parameters:
 		- src
 		- tests
 	excludePaths:
-		- src/Latte/TranslatorExtension.php
-		- src/Latte/Nodes/*
+		- src/Latte/Filters.php
+		- src/Latte/Macros.php
 	reportUnmatchedIgnoredErrors: false
 	ignoreErrors:
 		-
 			count: 2
 			message: '#^Variable property access on object\.$#'
 			path: 'src/Loaders/Doctrine.php'
+
+		-
+			message: '#^Instanceof between Nette\\Utils\\FileInfo and SplFileInfo will always evaluate to true\.$#'
+			count: 1
+			path: src/DI/TranslationExtension.php
+
+		-
+			message: '#^Instantiation of deprecated class Nette\\PhpGenerator\\PhpLiteral:#'
+			path: src/DI/TranslationExtension.php
+
+		-
+			message: '#(Nette\\Utils\\TValue\|null|Result of && is always true|Unreachable statement)#'
+			path: src/Loaders/NetteDatabase.php
 
 		# -------------------------------------------------------------------
 		# for back compatibility with old packages - will be remove in future
