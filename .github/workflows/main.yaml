@@ -153,6 +153,8 @@ jobs:
         include:
           - php-version: "8.3"
             composer-args: "--prefer-lowest"
+          - php-version: "8.6"
+            composer-args: "--prefer-lowest"
       fail-fast: false
 
     steps:
