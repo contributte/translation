@@ -14,6 +14,7 @@ use Mockery;
 use Nette\Bridges\ApplicationLatte\ILatteFactory;
 use Nette\DI\Container;
 use Nette\Localization\ITranslator;
+use Nette\Utils\Html;
 use Psr\Log\AbstractLogger;
 use Psr\Log\LogLevel;
 use stdClass;
@@ -147,6 +148,11 @@ final class TranslatorTest extends TestAbstract
 		Assert::same('Hello', $translator->translate(new Message('messages.hello')));
 		Assert::same('Hello', $translator->translate('hello'));
 		Assert::same('Hello', $translator->translate(new Message('hello')));
+		Assert::same('-1', $translator->translate(-1));
+		Assert::same('Hello', $translator->translate(Html::fromText('hello')));
+		Assert::same('Hi Ales!', $translator->translate(Html::fromText('hi'), ['name' => 'Ales']));
+		Assert::same('Not translated', $translator->translate(Html::fromText('Not translated')));
+		Assert::same('', $translator->translate(Html::fromText('')));
 		Assert::same('Hello', $translator->translate('//messages.hello'));
 		Assert::same('Hello', $translator->translate(new Message('//messages.hello')));
 		Assert::same('Hello', $translator->translate('hello', [], 'messages', 'en'));
@@ -343,6 +349,12 @@ final class TranslatorTest extends TestAbstract
 		Assert::same('<div>Hello</div>', $latte->renderToString(FileMock::create('<div n:translator="some.prefix">{_//messages.hello}</div>')));
 		Assert::same('Do not translate!', $latte->renderToString(FileMock::create('{php $wrapper = new \Contributte\Translation\Wrappers\NotTranslate("Do not translate!")}{_$wrapper}')));
 		Assert::same('Hi Ales!', $latte->renderToString(FileMock::create('{php $wrapper = new \Contributte\Translation\Wrappers\Message("hi", ["name" => "Ales"])}{_$wrapper}')));
+		Assert::same('Hello', $latte->renderToString(FileMock::create('{_$message}'), ['message' => Html::fromText('hello')]));
+		Assert::same('1', $latte->renderToString(FileMock::create('{_$message}'), ['message' => 1]));
+		Assert::same('', $latte->renderToString(FileMock::create('{_$message}'), ['message' => null]));
+		Assert::same('0', $latte->renderToString(FileMock::create('{_$message}'), ['message' => 0]));
+		Assert::same('-1', $latte->renderToString(FileMock::create('{_$message}'), ['message' => -1]));
+		Assert::same('1', $latte->renderToString(FileMock::create('{$message|translate}'), ['message' => 1]));
 	}
 
 	public function test04(): void

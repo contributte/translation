@@ -11,6 +11,7 @@ use Nette\Localization\ITranslator;
 use Nette\Utils\Strings;
 use Nette\Utils\Validators;
 use Psr\Log\LoggerInterface;
+use Stringable;
 use Symfony\Component\Translation\Translator as SymfonyTranslator;
 
 class Translator extends SymfonyTranslator implements ITranslator
@@ -314,7 +315,7 @@ class Translator extends SymfonyTranslator implements ITranslator
 			$parameters = $message->parameters;
 			$message = $message->message;
 
-		} elseif (is_int($message)) {// float type can be confused for dot inside
+		} elseif (is_int($message) || $message instanceof Stringable) {// float type can be confused for dot inside
 			$message = (string) $message;
 		}
 
