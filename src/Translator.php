@@ -199,7 +199,7 @@ class Translator extends SymfonyTranslator implements ITranslator
 				throw new InvalidArgument('Can not remove empty prefix.');
 			}
 		} else {
-			$key = array_search($string, array_reverse($this->prefix), true);
+			$key = array_search($string, array_reverse($this->prefix, true), true);
 
 			if ($key === false) {
 				throw new InvalidArgument('Unknown "' . $string . '" prefix.');

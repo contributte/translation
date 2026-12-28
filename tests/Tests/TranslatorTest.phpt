@@ -66,6 +66,47 @@ final class TranslatorTest extends TestAbstract
 
 		$translator->removePrefix('prefix');
 
+		$translator->addPrefix('first');
+		$translator->addPrefix('second');
+		$translator->addPrefix('third');
+		$translator->removePrefix('third');
+
+		Assert::same('first.second', $translator->getFormattedPrefix());
+
+		$translator->removePrefix('first');
+
+		Assert::same('second', $translator->getFormattedPrefix());
+
+		$translator->removePrefix('second');
+
+		// The last one of the same prefixes is removed
+		$translator->addPrefix('first');
+		$translator->addPrefix('second');
+		$translator->addPrefix('first');
+		$translator->removePrefix('first');
+
+		Assert::same('first.second', $translator->getFormattedPrefix());
+
+		// The last added prefix is removed after a prefix in the middle has been removed
+		$translator->addPrefix('third');
+		$translator->removePrefix('second');
+		$translator->addPrefix('fourth');
+
+		Assert::same('first.third.fourth', $translator->getFormattedPrefix());
+
+		$translator->removePrefix();
+
+		Assert::same('first.third', $translator->getFormattedPrefix());
+
+		Assert::exception(static function () use ($translator): void {
+			$translator->removePrefix('fourth');
+		}, InvalidArgument::class, 'Unknown "fourth" prefix.');
+
+		Assert::same('first.third', $translator->getFormattedPrefix());
+
+		$translator->removePrefix('first');
+		$translator->removePrefix('third');
+
 		Assert::exception(static function () use ($translator): void {
 			$translator->removePrefix();
 		}, InvalidArgument::class, 'Can not remove empty prefix.');
