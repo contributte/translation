@@ -23,27 +23,30 @@ class Header implements ResolverInterface
 		Translator $translator
 	): ?string
 	{
-		/** @var array<string> $locales */
-		$locales = [];
+		/** @var array<string, string> $locales */
+		$locales = [];// language tag => locale
 
 		foreach ($translator->getAvailableLocales() as $v1) {
-			$locales[] = $v1;
+			$locales[strtolower(strtr($v1, '_', '-'))] = $v1;// en_US => en-us
 
 			if (Strings::length($v1) < 3) {
 				continue;
 			}
 
-			$locales[] = Strings::substring($v1, 0, 2);// en_US => en
+			$language = Strings::substring($v1, 0, 2);// en_US => en
+			$locales[strtolower($language)] ??= $language;
 		}
 
 		if (count($locales) === 0) {
 			return null;
 		}
 
-		return (new Request(
+		$language = (new Request(
 			$this->httpRequest->getUrl(),
 			headers: $this->httpRequest->getHeaders()
-		))->detectLanguage($locales);
+		))->detectLanguage(array_keys($locales));
+
+		return $language !== null ? $locales[$language] : null;
 	}
 
 }
