@@ -3,7 +3,11 @@
 namespace Tests;
 
 use Contributte\Translation\FallbackResolver;
+use Contributte\Translation\LocalesResolvers\Parameter;
 use Contributte\Translation\Translator;
+use Nette\DI\Definitions\Statement;
+use Nette\Http\Request;
+use Nette\Http\UrlScript;
 use Nette\Localization\ITranslator;
 use Tester\Assert;
 
@@ -124,6 +128,8 @@ final class LocaleResolverTest extends TestAbstract
 		$cases = [
 			// The most specific known locale is preferred
 			[['pt-BR', 'pt'], ['pt_br' => 'pt-BR', 'pt-PT' => 'pt']],
+			// Language code of whitelisted locale with hyphen is known too
+			[['pt-BR'], ['pt' => 'pt', 'pt-PT' => 'pt']],
 			// Language code of whitelisted locale with script and region is known too
 			[['zh_Hant_TW'], ['zh-hant-tw' => 'zh_Hant_TW', 'zh' => 'zh', 'zh_CN' => 'zh']],
 			// Script is preferred to language code
@@ -144,6 +150,45 @@ final class LocaleResolverTest extends TestAbstract
 				$mockResolver->setLocale($locale);
 				Assert::same($expected, $localeResolver->resolve($emptyTranslator));
 			}
+		}
+	}
+
+	public function test05(): void
+	{
+		// The next resolver is used if the previous one gives no locale or an unknown one
+		$cases = [
+			['https://example.com/', 'en_US', 'en_US'],
+			['https://example.com/?locale=de', 'en_US', 'en_US'],
+			['https://example.com/?locale=de', 'sk', 'cs'],
+			['https://example.com/?locale=en-us', 'cs_CZ', 'en_US'],
+		];
+
+		foreach ($cases as [$url, $locale, $expected]) {
+			$container = Helpers::createContainerFromConfigurator($this->container->getParameters()['tempDir'], [
+				'translation' => [
+					'locales' => [
+						'default' => 'cs',
+					],
+					'localeResolvers' => [
+						Parameter::class,
+					],
+				],
+				'services' => [
+					'http.request' => new Statement(Request::class, [new Statement(UrlScript::class, [$url])]),
+				],
+			]);
+
+			/** @var \Contributte\Translation\Translator $translator */
+			$translator = $container->getByType(ITranslator::class);
+
+			/** @var \Tests\LocaleResolverMock $mockResolver */
+			$mockResolver = $container->getByType(LocaleResolverMock::class);
+			$mockResolver->setLocale($locale);
+
+			$localeResolver = $translator->getLocaleResolver();
+
+			Assert::same([Parameter::class, LocaleResolverMock::class], $localeResolver->getResolvers());
+			Assert::same($expected, $localeResolver->resolve($translator));
 		}
 	}
 
