@@ -33,7 +33,7 @@ class NetteDatabase extends DatabaseAbstract implements LoaderInterface
 
 		$result = $this->connection
 			->query(
-				'SELECT ? AS ?name, ? AS ?name, ? AS ?name FROM ? WHERE ?',
+				'SELECT ? AS ?name, ? AS ?name, ? AS ?name FROM ? WHERE ?and',
 				Connection::literal($config['id']),
 				'id',
 				Connection::literal($config['locale']),
@@ -41,7 +41,7 @@ class NetteDatabase extends DatabaseAbstract implements LoaderInterface
 				Connection::literal($config['message']),
 				'message',
 				Connection::literal($config['table']),
-				Connection::literal('?', [$config['locale'] => $locale])
+				[$config['locale'] => $locale]
 			)
 			->fetchAll();
 
