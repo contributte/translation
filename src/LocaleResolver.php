@@ -94,6 +94,11 @@ class LocaleResolver
 	{
 		$known = array_merge($translator->getAvailableLocales(), $translator->getLocalesWhitelist() ?? []);
 
+		// Messages in the default locale may be written directly in the source code, so it may have no resources
+		if ($known !== []) {
+			$known[] = $translator->getDefaultLocale();
+		}
+
 		foreach ($known as $v1) {
 			$language = $this->getLanguage($v1);
 

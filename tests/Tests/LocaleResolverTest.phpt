@@ -192,6 +192,61 @@ final class LocaleResolverTest extends TestAbstract
 		}
 	}
 
+	public function test06(): void
+	{
+		// Default locale without resources is known too, the next resolver must not be used
+		$cases = [
+			['sk', 'sk', 'sk'],
+			['sk_SK', 'sk', 'sk'],
+			['sk_SK', 'sk-sk', 'sk_SK'],
+			['sk', 'de', 'cs_CZ'],
+		];
+
+		foreach ($cases as [$default, $locale, $expected]) {
+			$container = Helpers::createContainerFromConfigurator($this->container->getParameters()['tempDir'], [
+				'translation' => [
+					'locales' => [
+						'default' => $default,
+					],
+					'localeResolvers' => [
+						Parameter::class,
+					],
+				],
+				'services' => [
+					'http.request' => new Statement(Request::class, [new Statement(UrlScript::class, ['https://example.com/?locale=' . $locale])]),
+				],
+			]);
+
+			/** @var \Contributte\Translation\Translator $translator */
+			$translator = $container->getByType(ITranslator::class);
+
+			/** @var \Tests\LocaleResolverMock $mockResolver */
+			$mockResolver = $container->getByType(LocaleResolverMock::class);
+			$mockResolver->setLocale('cs_CZ');
+
+			Assert::notContains($default, $translator->getAvailableLocales());
+			Assert::same($expected, $translator->getLocaleResolver()->resolve($translator));
+		}
+	}
+
+	public function test07(): void
+	{
+		$container = Helpers::createContainerFromConfigurator($this->container->getParameters()['tempDir']);
+
+		/** @var \Contributte\Translation\Translator $translator */
+		$translator = $container->getByType(ITranslator::class);
+
+		/** @var \Tests\LocaleResolverMock $mockResolver */
+		$mockResolver = $container->getByType(LocaleResolverMock::class);
+		$mockResolver->setLocale('sk');
+
+		// Default locale which is not whitelisted is used only as the last resort
+		$emptyTranslator = new Translator($translator->getLocaleResolver(), new FallbackResolver(), 'sk_SK');
+		$emptyTranslator->setLocalesWhitelist(['en']);
+
+		Assert::same('sk_SK', $translator->getLocaleResolver()->resolve($emptyTranslator));
+	}
+
 }
 
 (new LocaleResolverTest($container))->run();
