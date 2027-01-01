@@ -60,7 +60,7 @@ class Panel implements IBarPanel
 		$panel[] = '<div class="tracy-inner">';
 
 		$panel[] = '<div class="tracy-inner-container"><h2>Translator settings</h2>';
-		$panel[] = '<table class="tracy-sortable"><colgroup><col style="width: 75%"><col style="width: 25%"></colgroup>';
+		$panel[] = '<table class="tracy-sortable">';
 		$panel[] = '<tr><th>Name</th><th>Value</th></tr>';
 		$panel[] = '<tr><td>Default locale</td><td class="contributte-translation-default-locale">' . htmlspecialchars($this->translator->getDefaultLocale()) . '</td></tr>';
 		$panel[] = '<tr><td>Locales whitelist</td><td class="contributte-translation-locales-whitelist">' . ($this->translator->getLocalesWhitelist() !== null ? htmlspecialchars(implode(', ', $this->translator->getLocalesWhitelist())) : '&nbsp;') . '</td></tr>';
@@ -71,7 +71,7 @@ class Panel implements IBarPanel
 			$panel[] = '<br>';
 			$panel[] = '<div class="tracy-inner-container"><h2>Missing translations: ' . $this->missingTranslationCount . '</h2>';
 
-			$panel[] = '<table class="tracy-sortable"><colgroup><col style="width: 50%"><col style="width: 25%"><col style="width: 25%"></colgroup>';
+			$panel[] = '<table class="tracy-sortable">';
 			$panel[] = '<tr><th>ID</th><th>Domain</th><th>Count</th></tr>';
 
 			foreach ($this->missingTranslation as $v1) {
@@ -85,7 +85,7 @@ class Panel implements IBarPanel
 		if (count($this->localeResolvers) > 0) {
 			$panel[] = '<br>';
 			$panel[] = '<div class="tracy-inner-container"><h2>Locale resolvers</h2>';
-			$panel[] = '<table class="tracy-sortable"><colgroup><col style="width: 5%"><col style="width: 70%"><col style="width: 25%"></colgroup>';
+			$panel[] = '<table class="tracy-sortable">';
 			$panel[] = '<tr><th>#</th><th>Resolver</th><th>Locale</th></tr>';
 
 			$counter = 1;
@@ -131,7 +131,7 @@ class Panel implements IBarPanel
 		string $class
 	): string
 	{
-		$string = '<table class="tracy-sortable"><colgroup><col style="width: 10%"><col style="width: 10%"><col style="width: 80%"></colgroup>';
+		$string = '<table class="tracy-sortable">';
 		$string .= '<tr><th>Locale</th><th>Domain</th><th>File name</th></tr>';
 
 		foreach ($resources as $k1 => $v1) {
