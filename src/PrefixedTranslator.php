@@ -40,9 +40,12 @@ class PrefixedTranslator implements ITranslator
 	): string
 	{
 		$this->translator->addPrefix($this->prefix);
-		$message = $this->translator->translate($message, ...$parameters);
-		$this->translator->removePrefix();
-		return $message;
+
+		try {
+			return $this->translator->translate($message, ...$parameters);
+		} finally {
+			$this->translator->removePrefix();
+		}
 	}
 
 }

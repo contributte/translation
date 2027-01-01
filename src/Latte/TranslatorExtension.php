@@ -48,6 +48,10 @@ class TranslatorExtension extends Extension
 			'translate' => function (FilterInfo $fi, mixed ...$args): string {
 				$message = array_shift($args);
 
+				if (is_int($message)) {
+					$message = (string) $message;
+				}
+
 				if (!is_string($message) && !$message instanceof \Stringable) {
 					return '';
 				}

@@ -155,7 +155,8 @@ class TranslationExtension extends CompilerExtension
 		$localeResolvers = [];
 
 		foreach ($localeResolverClasses as $v1) {
-			$reflection = new ReflectionClass(DIHelpers::unwrapEntity($v1));
+			$resolverClass = DIHelpers::unwrapEntity($v1);
+			$reflection = new ReflectionClass($resolverClass);
 
 			if (!$reflection->implementsInterface(ResolverInterface::class)) {
 				throw new InvalidArgument('Resolver must implement interface "' . ResolverInterface::class . '".');
@@ -164,7 +165,7 @@ class TranslationExtension extends CompilerExtension
 			$localeResolvers[] = $builder->addDefinition($this->prefix('localeResolver' . $reflection->getShortName()))
 				->setFactory($v1);
 
-			$localeResolver->addSetup('addResolver', [$v1]);
+			$localeResolver->addSetup('addResolver', [$resolverClass]);
 		}
 
 		// FallbackResolver

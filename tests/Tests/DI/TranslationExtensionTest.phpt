@@ -5,6 +5,7 @@ namespace Tests\DI;
 use Contributte\Translation\DI\TranslationExtension;
 use Contributte\Translation\DI\TranslationProviderInterface;
 use Contributte\Translation\Exceptions\InvalidArgument;
+use Contributte\Translation\LocalesResolvers\Header;
 use Contributte\Translation\LocalesResolvers\ResolverInterface;
 use Contributte\Translation\Tracy\Panel;
 use Contributte\Translation\Translator;
@@ -12,7 +13,10 @@ use Nette\DI\Compiler;
 use Nette\DI\CompilerExtension;
 use Nette\DI\Container as NetteContainer;
 use Nette\DI\ContainerLoader;
+use Nette\DI\Definitions\Statement;
 use Nette\DI\MissingServiceException;
+use Nette\Http\Request;
+use Nette\Http\UrlScript;
 use Nette\InvalidStateException;
 use Nette\Localization\ITranslator;
 use Nette\Utils\Strings;
@@ -312,6 +316,55 @@ final class TranslationExtensionTest extends TestAbstract
 				})
 				->build();
 		}, InvalidArgument::class, 'Loader must implement interface "Symfony\Component\Translation\Loader\LoaderInterface".');
+	}
+
+	public function test13(): void
+	{
+		$create = static function (mixed $localeResolver): NetteContainer {
+			$loader = new ContainerLoader(ToolkitTests::TEMP_PATH, true);
+
+			/** @var class-string $class */
+			$class = $loader->load(static function (Compiler $compiler) use ($localeResolver): void {
+				$compiler->addExtension('translation', new TranslationExtension());
+				$compiler->addConfig([
+					'parameters' => ['tempDir' => ToolkitTests::TEMP_PATH, 'debugMode' => false],
+					'translation' => [
+						'localeResolvers' => [$localeResolver],
+					],
+				]);
+			}, uniqid(random_bytes(16)));
+
+			$container = new $class();
+			assert($container instanceof NetteContainer);
+
+			return $container;
+		};
+
+		foreach ([LocaleResolverMock::class, new Statement(LocaleResolverMock::class)] as $localeResolver) {
+			$container = $create($localeResolver);
+
+			/** @var Translator $translator */
+			$translator = $container->getByType(ITranslator::class);
+
+			$container->getByType(LocaleResolverMock::class)->setLocale('cs');
+
+			Assert::same([LocaleResolverMock::class], $translator->getLocaleResolver()->getResolvers());
+			Assert::same('cs', $translator->getLocale());
+		}
+
+		// Statement with arguments
+		$container = $create(new Statement(Header::class, [new Statement(Request::class, [new Statement(UrlScript::class), 'headers' => ['Accept-Language' => 'cs']])]));
+
+		/** @var Translator $translator */
+		$translator = $container->getByType(ITranslator::class);
+		$translator->addResource('array', [], 'cs');
+
+		Assert::same([Header::class], $translator->getLocaleResolver()->getResolvers());
+		Assert::same('cs', $translator->getLocale());
+
+		Assert::exception(static function () use ($create): void {
+			$create(new Statement(stdClass::class));
+		}, InvalidArgument::class, 'Resolver must implement interface "Contributte\Translation\LocalesResolvers\ResolverInterface".');
 	}
 
 	public function testCacheDirFromStringTempDir(): void

@@ -11,6 +11,7 @@ use Nette\Localization\ITranslator;
 use Nette\Utils\Strings;
 use Nette\Utils\Validators;
 use Psr\Log\LoggerInterface;
+use Stringable;
 use Symfony\Component\Translation\Translator as SymfonyTranslator;
 
 class Translator extends SymfonyTranslator implements ITranslator
@@ -199,7 +200,7 @@ class Translator extends SymfonyTranslator implements ITranslator
 				throw new InvalidArgument('Can not remove empty prefix.');
 			}
 		} else {
-			$key = array_search($string, array_reverse($this->prefix), true);
+			$key = array_search($string, array_reverse($this->prefix, true), true);
 
 			if ($key === false) {
 				throw new InvalidArgument('Unknown "' . $string . '" prefix.');
@@ -314,7 +315,7 @@ class Translator extends SymfonyTranslator implements ITranslator
 			$parameters = $message->parameters;
 			$message = $message->message;
 
-		} elseif (is_int($message)) {// float type can be confused for dot inside
+		} elseif (is_int($message) || $message instanceof Stringable) {// float type can be confused for dot inside
 			$message = (string) $message;
 		}
 
