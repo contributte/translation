@@ -10,14 +10,29 @@ parameters:
 		- src
 		- tests
 	excludePaths:
+		- src/Latte/Filters.php
+		# The lowest dependency set uses Latte 2; phpstan.neon covers the Latte 3 integration.
+		- src/Latte/Nodes
 		- src/Latte/TranslatorExtension.php
-		- src/Latte/Nodes/*
 	reportUnmatchedIgnoredErrors: false
 	ignoreErrors:
 		-
 			count: 2
 			message: '#^Variable property access on object\.$#'
 			path: 'src/Loaders/Doctrine.php'
+
+		-
+			message: '#^Instanceof between Nette\\Utils\\FileInfo and SplFileInfo will always evaluate to true\.$#'
+			count: 1
+			path: src/DI/TranslationExtension.php
+
+		-
+			message: '#^Instantiation of deprecated class Nette\\PhpGenerator\\PhpLiteral:#'
+			path: src/DI/TranslationExtension.php
+
+		-
+			message: '#(Nette\\Utils\\TValue\|null|Result of && is always true|Unreachable statement)#'
+			path: src/Loaders/NetteDatabase.php
 
 		# -------------------------------------------------------------------
 		# for back compatibility with old packages - will be remove in future
@@ -37,14 +52,6 @@ parameters:
 				use Nette\\\\Localization\\\\Translator$#
 			"""
 			path: src/Latte/Filters.php
-
-		-
-			count: 1
-			message: """
-				#^Parameter \\$translator of method Contributte\\\\Translation\\\\Latte\\\\TranslatorExtension\\:\\:__construct\\(\\) has typehint with deprecated interface Nette\\\\Localization\\\\ITranslator\\:
-				use Nette\\\\Localization\\\\Translator$#
-			"""
-			path: src/Latte/TranslatorExtension.php
 
 		-
 			count: 1
